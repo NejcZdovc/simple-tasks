@@ -39,7 +39,8 @@ function initAutoUpdater(onReady: () => void): void {
         type: 'error',
         title: 'Update Error',
         message: 'Failed to check for updates',
-        detail: err.message,
+        // electron-updater appends the request and response headers; the full text is logged above.
+        detail: err.message.split('\n')[0],
       })
     } else {
       scheduleRetry()
