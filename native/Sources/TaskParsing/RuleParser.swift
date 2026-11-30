@@ -22,6 +22,8 @@ public enum RuleParser {
     options: [.caseInsensitive]
   )
 
+  /// The relative phrases below resolve against `context.now`. NSDataDetector has no reference date
+  /// and always resolves against the system clock and time zone, which is what `context` holds in the app.
   static func extractDeadline(from text: inout String, context: ParseContext) -> Deadline? {
     if let relative = extractRelativeDeadline(from: &text, context: context) {
       return relative

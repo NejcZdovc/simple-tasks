@@ -3,7 +3,7 @@ import Testing
 
 @testable import TaskParsing
 
-/// Wednesday 2026-11-25 10:00 in a fixed zone so weekday maths is stable.
+/// Wednesday 2026-11-25 10:00 in a fixed zone, for phrases the rule parser resolves itself.
 private let context: ParseContext = {
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = TimeZone(identifier: "Europe/Ljubljana")!
@@ -11,21 +11,30 @@ private let context: ParseContext = {
   return ParseContext(now: now, calendar: calendar, categories: ["Work", "Home"])
 }()
 
+/// NSDataDetector resolves dates against the system clock and time zone, so phrases it handles
+/// ("tomorrow", "the 3rd of December") are tested against the real current date.
+private let liveContext = ParseContext(categories: ["Work", "Home"])
+
+private func liveDate(daysFromToday days: Int) -> Date {
+  let today = liveContext.calendar.startOfDay(for: liveContext.now)
+  return liveContext.calendar.date(byAdding: .day, value: days, to: today)!
+}
+
 @Test func extractsEverythingFromOneSentence() {
   let draft = RuleParser.parse(
-    "Send the Q4 report to Ana by Friday, category work, blocked on finance numbers and legal sign-off",
-    context: context
+    "Send the Q4 report to Ana by tomorrow, category work, blocked on finance numbers and legal sign-off",
+    context: liveContext
   )
   #expect(draft.title == "Send the Q4 report to Ana")
-  #expect(draft.deadline == Deadline(date: "2026-11-27", time: nil))
+  #expect(draft.deadline == Deadline(date: liveContext.isoDate(liveDate(daysFromToday: 1)), time: nil))
   #expect(draft.category == "Work")
   #expect(draft.blockers == ["finance numbers", "legal sign-off"])
 }
 
 @Test func keepsSpokenTime() {
-  let draft = RuleParser.parse("Call the dentist tomorrow at 5pm", context: context)
+  let draft = RuleParser.parse("Call the dentist tomorrow at 5pm", context: liveContext)
   #expect(draft.title == "Call the dentist")
-  #expect(draft.deadline == Deadline(date: "2026-11-26", time: "17:00"))
+  #expect(draft.deadline == Deadline(date: liveContext.isoDate(liveDate(daysFromToday: 1)), time: "17:00"))
 }
 
 @Test func plainTaskHasNoExtras() {
@@ -54,9 +63,17 @@ private let context: ParseContext = {
 }
 
 @Test func beforeADateMeansThatDate() {
-  let draft = RuleParser.parse("Pay the electricity bill before the 3rd of December", context: context)
+  let target = liveDate(daysFromToday: 10)
+  let english = Locale(identifier: "en_US_POSIX")
+  let ordinal = NumberFormatter()
+  ordinal.locale = english
+  ordinal.numberStyle = .ordinal
+  let day = ordinal.string(from: NSNumber(value: liveContext.calendar.component(.day, from: target)))!
+  let month = target.formatted(Date.FormatStyle(locale: english, timeZone: liveContext.calendar.timeZone).month(.wide))
+
+  let draft = RuleParser.parse("Pay the electricity bill before the \(day) of \(month)", context: liveContext)
   #expect(draft.title == "Pay the electricity bill")
-  #expect(draft.deadline == Deadline(date: "2026-12-03", time: nil))
+  #expect(draft.deadline == Deadline(date: liveContext.isoDate(target), time: nil))
 }
 
 @Test func weekendAndNextWeek() {
