@@ -1,7 +1,7 @@
 {
   "name": "simple-tasks",
   "productName": "Simple Tasks",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "macOS menu bar app for capturing tasks by voice",
   "main": ".vite/build/main.js",
   "repository": {
