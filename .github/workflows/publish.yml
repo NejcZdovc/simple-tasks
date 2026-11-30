@@ -74,12 +74,6 @@ jobs:
 
   publish:
     needs: prepare
-    strategy:
-      fail-fast: false
-      matrix:
-        # The Swift helper is built universal and there are no native node modules,
-        # so both architectures package on the same macOS 26 (Xcode 26 SDK) runner.
-        arch: [arm64, x64]
     runs-on: macos-26
     permissions:
       contents: write
@@ -120,7 +114,7 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           DEBUG: electron-forge:*,electron-packager,electron-osx-sign*,@electron/osx-sign*,electron-notarize*,@electron/notarize*
-        run: npm run publish -- --arch=${{ matrix.arch }}
+        run: npm run publish -- --arch=arm64
 
   update-metadata:
     needs: [prepare, publish]

@@ -46,7 +46,7 @@ Speech recognition and parsing run on your Mac. Tasks live in a local SQLite dat
 
 ## Requirements
 
-- macOS 26 or later.
+- An Apple silicon Mac with macOS 26 or later.
 - Apple Intelligence is optional. Without it, the rule parser is used.
 - Siri and Dictation can stay off. The first recording in a new language downloads Apple's on-device speech model.
 
@@ -85,7 +85,7 @@ npm start
 ## Publishing a release
 
 1. Open **Actions → Publish** on GitHub and run the workflow with `patch`, `minor` or `major`.
-2. The workflow runs `full-check`, bumps the version, tags it, builds and signs arm64 and x64 builds, and publishes the release.
+2. The workflow runs `full-check`, bumps the version, tags it, builds and signs the Apple silicon (arm64) app, and publishes the release.
 3. It then uploads `latest-mac.yml` for auto-updates.
 
 The workflow needs these secrets: `CSC_LINK`, `CSC_KEY_PASSWORD` and `APPLE_PASSWORD`. It also needs these variables: `APPLE_ID` and `APPLE_TEAM_ID`. They are the same as for Monitor.
