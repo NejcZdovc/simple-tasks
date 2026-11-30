@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg-primary: #1e1e1e;
+  --color-bg-secondary: #252526;
+  --color-bg-card: #2d2d2d;
+  --color-bg-card-hover: #353535;
+  --color-text-primary: #e8e8e8;
+  --color-text-secondary: #a0a0a0;
+  --color-text-muted: #808080;
+  --color-accent: #569cd6;
+  --color-accent-hover: #6cb0e0;
+  --color-green: #4ec9b0;
+  --color-red: #f44747;
+  --color-yellow: #dcdcaa;
+  --color-orange: #ce9178;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --radius-DEFAULT: 10px;
+  --radius-sm: 6px;
+}
+
+@utility hidden {
+  display: none;
+}
+
+@layer base {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    font-size: 13px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .titlebar-drag {
+    -webkit-app-region: drag;
+  }
+
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background 120ms;
+  }
+
+  .btn:hover {
+    background: var(--color-bg-card-hover);
+  }
+
+  .btn-primary {
+    background: var(--color-accent);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--color-text-primary);
+  }
+
+  .btn-danger {
+    color: var(--color-red);
+  }
+
+  .field {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .field:focus {
+    border-color: var(--color-accent);
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .select {
+    appearance: none;
+    padding-right: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23858585' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-family: inherit;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tone-overdue {
+    background: rgba(244, 71, 71, 0.15);
+    color: var(--color-red);
+  }
+
+  .tone-today {
+    background: rgba(220, 220, 170, 0.15);
+    color: var(--color-yellow);
+  }
+
+  .tone-soon {
+    background: rgba(86, 156, 214, 0.15);
+    color: var(--color-accent);
+  }
+
+  .tone-later {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-secondary);
+  }
+
+  .check {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: transparent;
+    transition:
+      border-color 120ms,
+      background 120ms;
+  }
+
+  .check:hover {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+
+  .check[aria-checked='true'] {
+    background: var(--color-green);
+    border-color: var(--color-green);
+    color: var(--color-bg-primary);
+  }
+
+  .check svg {
+    width: 10px;
+    height: 10px;
+  }
+}

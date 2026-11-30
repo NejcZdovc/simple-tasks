@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Simple Tasks</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <style>
+    html,
+    body {
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+    }
+    .hud-card {
+      background: rgba(30, 30, 30, 0.94);
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    .level-bar {
+      transition: height 70ms linear;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+    </style>
+  </head>
+  <body class="p-3">
+    <div id="hud" class="hud-card rounded-[14px] px-4 py-3"></div>
+    <script type="module" src="../js/hud.ts"></script>
+  </body>
+</html>

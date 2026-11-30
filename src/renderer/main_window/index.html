@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Tasks</title>
+    <link rel="stylesheet" href="../styles/main.css">
+  </head>
+  <body class="h-screen flex overflow-hidden">
+    <aside id="sidebar" class="w-[220px] shrink-0 bg-bg-secondary border-r border-border flex flex-col min-h-0"></aside>
+    <section id="task-list" class="w-[360px] shrink-0 border-r border-border flex flex-col min-h-0"></section>
+    <section id="task-detail" class="flex-1 min-w-0 flex flex-col min-h-0"></section>
+    <dialog
+      id="settings"
+      class="m-auto w-[520px] max-h-[85vh] rounded-[12px] border border-border bg-bg-secondary text-text-primary p-0 backdrop:bg-black/50"
+    ></dialog>
+    <div id="toasts" class="fixed bottom-4 right-4 flex flex-col gap-2 z-50"></div>
+    <script type="module" src="../js/app.ts"></script>
+  </body>
+</html>

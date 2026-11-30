@@ -1,0 +1,47 @@
+{
+  "name": "simple-tasks",
+  "productName": "Simple Tasks",
+  "version": "0.0.1",
+  "description": "macOS menu bar app for capturing tasks by voice",
+  "main": ".vite/build/main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NejcZdovc/simple-tasks.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "npm run build:native && electron-forge start",
+    "package": "npm run build:native && electron-forge package",
+    "make": "npm run build:native && electron-forge make",
+    "publish": "npm run build:native && electron-forge publish",
+    "build:native": "./scripts/build-native.sh",
+    "test": "jest",
+    "test:native": "swift test --package-path native",
+    "lint": "biome check src test",
+    "lint:fix": "biome check --fix src test",
+    "format": "biome format --write src test",
+    "typecheck": "tsc --noEmit -p tsconfig.main.json && tsc --noEmit -p tsconfig.renderer.json && tsc --noEmit -p tsconfig.test.json",
+    "full-check": "npm run lint && npm run typecheck && npm run test && npm run test:native"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@electron-forge/cli": "^7.11.2",
+    "@electron-forge/maker-dmg": "^7.11.2",
+    "@electron-forge/maker-zip": "^7.11.2",
+    "@electron-forge/plugin-vite": "^7.11.2",
+    "@electron-forge/publisher-github": "^7.11.2",
+    "@electron-forge/shared-types": "^7.11.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.3",
+    "electron": "^40.10.6",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9.0",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "electron-updater": "^6.8.11",
+    "tailwindcss": "^4.3.5"
+  }
+}
