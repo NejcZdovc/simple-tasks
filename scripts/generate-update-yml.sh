@@ -39,8 +39,9 @@ FIRST_SHA512=""
 for ZIP_PATH in $(find "$TMPDIR" -name "*.zip" | sort); do
   # Electron Forge's GitHub publisher replaces spaces with dots in asset names
   ZIP_NAME=$(basename "$ZIP_PATH" | tr ' ' '.')
-  ZIP_SIZE=$(stat -f%z "$ZIP_PATH" 2>/dev/null || stat -c%s "$ZIP_PATH")
-  ZIP_SHA512=$(shasum -a 512 "$ZIP_PATH" | awk '{print $1}' | xxd -r -p | base64)
+  ZIP_SIZE=$(wc -c < "$ZIP_PATH" | tr -d ' ')
+  # GNU base64 wraps at 76 columns; the hash must stay on one line.
+  ZIP_SHA512=$(openssl dgst -sha512 -binary "$ZIP_PATH" | base64 | tr -d '\n')
 
   cat >> "$YML_PATH" <<EOF
   - url: ${ZIP_NAME}
