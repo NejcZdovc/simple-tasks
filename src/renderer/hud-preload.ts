@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('hudApi', {
   hover: (hovering: boolean) => ipcRenderer.send('hud:hover', hovering),
   dismiss: () => ipcRenderer.send('hud:dismiss'),
   resize: (height: number) => ipcRenderer.send('hud:resize', height),
-  openPrivacySettings: (pane: 'microphone' | 'speech') => ipcRenderer.send('hud:open-privacy-settings', pane),
+  openMicrophoneSettings: () => ipcRenderer.send('hud:open-microphone-settings'),
   onState: (callback: (state: HudState) => void) => {
     ipcRenderer.removeAllListeners('hud-state')
     ipcRenderer.on('hud-state', (_event, state: HudState) => callback(state))

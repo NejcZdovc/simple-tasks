@@ -48,6 +48,7 @@ Speech recognition and parsing run on your Mac. Tasks live in a local SQLite dat
 
 - macOS 26 or later.
 - Apple Intelligence is optional. Without it, the rule parser is used.
+- Siri and Dictation can stay off. The first recording in a new language downloads Apple's on-device speech model.
 
 ## Development
 
@@ -65,7 +66,7 @@ npm start
 
 `npm start` builds the Swift helper into `build/native/` and then starts Electron Forge.
 
-> **Permissions in dev mode.** macOS checks microphone and speech recognition access against the app that launched Electron, which is your terminal. Either grant the terminal both permissions, or test voice capture with `npm run package` and open `out/Simple Tasks-darwin-arm64/Simple Tasks.app`, which asks for them on its own.
+> **Permissions in dev mode.** macOS checks microphone access against the app that launched Electron, which is your terminal. Either grant the terminal microphone access, or test voice capture with `npm run package` and open `out/Simple Tasks-darwin-arm64/Simple Tasks.app`, which asks for it on its own.
 
 ### Scripts
 

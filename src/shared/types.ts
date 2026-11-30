@@ -84,7 +84,7 @@ export type HudState =
   | { kind: 'processing'; text: string }
   | { kind: 'saved'; task: Task; usedModel: boolean }
   | { kind: 'empty' }
-  | { kind: 'error'; message: string; permission: 'microphone' | 'speech' | null }
+  | { kind: 'error'; message: string; micDenied: boolean }
 
 /** Where the main window should land when opened from elsewhere. */
 export type MainRoute = { kind: 'task'; taskId: number } | { kind: 'settings' } | { kind: 'home' }

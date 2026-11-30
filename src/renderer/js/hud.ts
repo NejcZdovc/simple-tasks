@@ -60,7 +60,7 @@ function view(state: HudState): HTMLElement[] {
               state.text,
               state.ready
                 ? 'Say the task, when it is due, a category and any blockers…'
-                : 'Waiting for microphone access…',
+                : 'Getting the microphone and speech model ready…',
             ),
           ),
         ),
@@ -130,7 +130,6 @@ function view(state: HudState): HTMLElement[] {
         ),
       ]
     case 'error': {
-      const permission = state.permission
       return [
         h(
           'div',
@@ -145,7 +144,7 @@ function view(state: HudState): HTMLElement[] {
             { class: 'flex-1 min-w-0' },
             header(
               'Could not record',
-              permission ? button('Open Privacy Settings', () => window.hudApi.openPrivacySettings(permission)) : null,
+              state.micDenied ? button('Open Privacy Settings', () => window.hudApi.openMicrophoneSettings()) : null,
               button('Dismiss', () => window.hudApi.dismiss(), 'btn-ghost'),
             ),
             h('p', { class: 'text-text-secondary leading-snug' }, state.message),

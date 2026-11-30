@@ -16,7 +16,8 @@ let usage = """
 
 struct Options {
   var command = ""
-  var locale = Locale.current
+  /// nil means the system language, see `systemSpeechLocale`.
+  var locale: Locale?
   var silence: TimeInterval = 2
   var categories: [String] = []
   var rulesOnly = false
@@ -65,13 +66,7 @@ func parseTask(_ text: String, context: ParseContext, session: LanguageModelSess
   Emitter.emit(Event(type: "parsed", task: RuleParser.parse(text, context: context), source: "rules"))
 }
 
-func requestSpeechAccess() async -> SFSpeechRecognizerAuthorizationStatus {
-  await withCheckedContinuation { continuation in
-    SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
-  }
-}
-
-func ensurePermissions() async {
+func ensureMicrophoneAccess() async {
   switch AVCaptureDevice.authorizationStatus(for: .audio) {
   case .authorized: break
   case .notDetermined:
@@ -80,15 +75,44 @@ func ensurePermissions() async {
     }
   default: Emitter.fail("mic-denied", "Microphone access is off in System Settings")
   }
+}
 
-  switch SFSpeechRecognizer.authorizationStatus() {
-  case .authorized: break
-  case .notDetermined:
-    if await requestSpeechAccess() != .authorized {
-      Emitter.fail("speech-denied", "Speech recognition access was denied")
-    }
-  default: Emitter.fail("speech-denied", "Speech recognition is off in System Settings")
+/// The language used when the user picks "System": the system language when SpeechTranscriber supports it.
+func systemSpeechLocale() async -> Locale {
+  await SpeechTranscriber.supportedLocale(equivalentTo: .current) ?? Locale(identifier: "en-US")
+}
+
+/// Resolves the locale to an installed on-device transcriber, downloading its model the first time.
+func prepareTranscriber(for requested: Locale) async -> (SpeechTranscriber, AVAudioFormat) {
+  guard SpeechTranscriber.isAvailable else {
+    Emitter.fail("speech-unavailable", "This Mac does not support on-device speech transcription")
   }
+  guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: requested) else {
+    Emitter.fail("speech-unavailable", "Speech recognition is not available for \(requested.identifier)")
+  }
+  let transcriber = SpeechTranscriber(
+    locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
+  // An app may reserve only a few locales. When a download needs a slot and none is free, an earlier choice gives one up.
+  if !(await SpeechTranscriber.installedLocales).contains(locale) {
+    let reserved = await AssetInventory.reservedLocales
+    if !reserved.contains(locale), reserved.count >= AssetInventory.maximumReservedLocales,
+      let freed = reserved.first
+    {
+      await AssetInventory.release(reservedLocale: freed)
+    }
+  }
+  do {
+    if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+      try await request.downloadAndInstall()
+    }
+  } catch {
+    Emitter.fail(
+      "speech-unavailable", "Could not download the speech model for \(locale.identifier): \(error.localizedDescription)")
+  }
+  guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+    Emitter.fail("speech-unavailable", "Speech recognition has no audio format for \(locale.identifier)")
+  }
+  return (transcriber, format)
 }
 
 /// Reads "stop" / "cancel" commands from the parent. EOF means the parent went away.
@@ -116,18 +140,16 @@ var activeListener: Listener?
 
 func listen(_ options: Options) async {
   watchStdin()
-  await ensurePermissions()
-
-  guard let recognizer = SFSpeechRecognizer(locale: options.locale), recognizer.isAvailable else {
-    Emitter.fail("speech-unavailable", "Speech recognition is not available for \(options.locale.identifier)")
-  }
+  await ensureMicrophoneAccess()
+  let requested = if let locale = options.locale { locale } else { await systemSpeechLocale() }
+  let (transcriber, format) = await prepareTranscriber(for: requested)
 
   let context = ParseContext(categories: options.categories)
   let session = ModelParser.isAvailable ? ModelParser.makeSession(context: context) : nil
   session?.prewarm()
 
   await MainActor.run {
-    let listener = Listener(recognizer: recognizer, silence: options.silence) { transcript in
+    let listener = Listener(transcriber: transcriber, analyzerFormat: format, silence: options.silence) { transcript in
       guard !transcript.isEmpty else { exit(0) }
       Task {
         await parseTask(transcript, context: context, session: session)
@@ -150,14 +172,15 @@ case "listen":
   Task { await listen(options) }
   dispatchMain()
 case "status":
-  let locales = SFSpeechRecognizer.supportedLocales()
-    .filter { SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition == true }
-    .map { $0.identifier(.bcp47) }
-    .sorted()
-  let fallback = SFSpeechRecognizer()?.locale.identifier(.bcp47) ?? "en-US"
-  Emitter.emit(
-    Event(type: "status", modelAvailable: ModelParser.isAvailable, locales: locales, defaultLocale: fallback))
-  exit(0)
+  Task {
+    let locales = await SpeechTranscriber.supportedLocales.map { $0.identifier(.bcp47) }.sorted()
+    Emitter.emit(
+      Event(
+        type: "status", modelAvailable: ModelParser.isAvailable, locales: locales,
+        defaultLocale: await systemSpeechLocale().identifier(.bcp47)))
+    exit(0)
+  }
+  dispatchMain()
 case "parse":
   guard !options.text.isEmpty else { Emitter.fail("bad-arguments", "parse needs text") }
   let context = ParseContext(categories: options.categories)

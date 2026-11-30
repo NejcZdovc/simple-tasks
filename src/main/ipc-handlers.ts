@@ -12,10 +12,7 @@ import { hidePopup, resizePopup } from './windows/tray'
 
 const TRAY_TASK_LIMIT = 5
 
-const PRIVACY_PANES = {
-  microphone: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone',
-  speech: 'x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition',
-} as const
+const MICROPHONE_SETTINGS = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'
 
 interface IpcDeps {
   store: TaskStore
@@ -74,9 +71,7 @@ export function registerIpcHandlers({ store, settings, shortcut, capture, hud, o
     return snapshot()
   })
   ipcMain.handle('shortcut:suspend', (_event, suspended: boolean) => shortcut.suspend(suspended))
-  ipcMain.handle('app:open-privacy-settings', (_event, pane: keyof typeof PRIVACY_PANES) =>
-    shell.openExternal(PRIVACY_PANES[pane]),
-  )
+  ipcMain.handle('app:open-microphone-settings', () => shell.openExternal(MICROPHONE_SETTINGS))
   ipcMain.handle('capture:start', () => capture.toggle())
 
   // Tray popup
@@ -109,8 +104,8 @@ export function registerIpcHandlers({ store, settings, shortcut, capture, hud, o
   ipcMain.on('hud:hover', (_event, hovering: boolean) => hud.holdOpen(hovering, SAVED_VISIBLE_MS))
   ipcMain.on('hud:dismiss', () => hud.hide())
   ipcMain.on('hud:resize', (_event, height: number) => hud.resize(height))
-  ipcMain.on('hud:open-privacy-settings', (_event, pane: keyof typeof PRIVACY_PANES) => {
+  ipcMain.on('hud:open-microphone-settings', () => {
     hud.hide()
-    shell.openExternal(PRIVACY_PANES[pane])
+    shell.openExternal(MICROPHONE_SETTINGS)
   })
 }

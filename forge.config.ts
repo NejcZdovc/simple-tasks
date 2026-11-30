@@ -55,7 +55,6 @@ const config: ForgeConfig = {
       LSUIElement: true,
       LSMinimumSystemVersion: '26.0',
       NSMicrophoneUsageDescription: 'Simple Tasks listens while you dictate a task.',
-      NSSpeechRecognitionUsageDescription: 'Simple Tasks turns your dictation into text on this Mac.',
     },
     ...signing,
   },

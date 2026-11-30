@@ -32,7 +32,7 @@ export interface MainAPI {
   updateSettings(patch: Partial<Settings>): Promise<SettingsSnapshot>
   setOpenAtLogin(openAtLogin: boolean): Promise<SettingsSnapshot>
   suspendShortcut(suspended: boolean): Promise<void>
-  openPrivacySettings(pane: 'microphone' | 'speech'): Promise<void>
+  openMicrophoneSettings(): Promise<void>
   startCapture(): Promise<void>
   onTasksChanged(callback: () => void): void
   onNavigate(callback: (route: MainRoute) => void): void
@@ -63,7 +63,7 @@ export interface HudAPI {
   hover(hovering: boolean): void
   dismiss(): void
   resize(height: number): void
-  openPrivacySettings(pane: 'microphone' | 'speech'): void
+  openMicrophoneSettings(): void
   onState(callback: (state: HudState) => void): void
   onLevel(callback: (level: number) => void): void
 }

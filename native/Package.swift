@@ -8,6 +8,7 @@ let package = Package(
     .target(name: "TaskParsing"),
     .executableTarget(name: "simple-tasks-voice", dependencies: ["TaskParsing"]),
     .testTarget(name: "TaskParsingTests", dependencies: ["TaskParsing"]),
+    .testTarget(name: "VoiceTests", dependencies: ["simple-tasks-voice"]),
   ],
   swiftLanguageModes: [.v5]
 )

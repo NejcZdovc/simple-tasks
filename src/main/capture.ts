@@ -10,11 +10,6 @@ export const SAVED_VISIBLE_MS = 5000
 const EMPTY_VISIBLE_MS = 2500
 const ERROR_VISIBLE_MS = 7000
 
-const PERMISSION_ERRORS: Record<string, 'microphone' | 'speech'> = {
-  'mic-denied': 'microphone',
-  'speech-denied': 'speech',
-}
-
 interface CaptureDeps {
   store: TaskStore
   settings: SettingsStore
@@ -111,7 +106,7 @@ export class CaptureController {
         console.warn(`voice helper warning ${event.code}: ${event.message}`)
         break
       case 'error':
-        this.show({ kind: 'error', message: event.message, permission: PERMISSION_ERRORS[event.code] ?? null })
+        this.show({ kind: 'error', message: event.message, micDenied: event.code === 'mic-denied' })
         break
       case 'ready':
         this.deps.hud.show({ kind: 'listening', text: this.transcript, ready: true })
@@ -129,7 +124,7 @@ export class CaptureController {
       this.show({ kind: 'saved', task, usedModel: event.source === 'model' }, SAVED_VISIBLE_MS)
     } catch (error) {
       console.error('Saving captured task failed', error)
-      this.show({ kind: 'error', message: `Could not save the task: ${(error as Error).message}`, permission: null })
+      this.show({ kind: 'error', message: `Could not save the task: ${(error as Error).message}`, micDenied: false })
     }
   }
 

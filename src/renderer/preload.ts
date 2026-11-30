@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   updateSettings: (patch: Partial<Settings>) => ipcRenderer.invoke('settings:update', patch),
   setOpenAtLogin: (openAtLogin: boolean) => ipcRenderer.invoke('settings:set-open-at-login', openAtLogin),
   suspendShortcut: (suspended: boolean) => ipcRenderer.invoke('shortcut:suspend', suspended),
-  openPrivacySettings: (pane: 'microphone' | 'speech') => ipcRenderer.invoke('app:open-privacy-settings', pane),
+  openMicrophoneSettings: () => ipcRenderer.invoke('app:open-microphone-settings'),
   startCapture: () => ipcRenderer.invoke('capture:start'),
   onTasksChanged: (callback: () => void) => {
     ipcRenderer.removeAllListeners('tasks-changed')

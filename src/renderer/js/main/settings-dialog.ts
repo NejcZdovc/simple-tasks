@@ -113,13 +113,8 @@ export class SettingsDialog {
             { class: 'flex gap-2' },
             h(
               'button',
-              { type: 'button', class: 'btn', onclick: () => window.api.openPrivacySettings('microphone') },
+              { type: 'button', class: 'btn', onclick: () => window.api.openMicrophoneSettings() },
               'Microphone…',
-            ),
-            h(
-              'button',
-              { type: 'button', class: 'btn', onclick: () => window.api.openPrivacySettings('speech') },
-              'Speech Recognition…',
             ),
           ),
         ),
